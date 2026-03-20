@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FoodFinder — подбор блюд по ингредиентам</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+
+    <!-- ===== ШАПКА ===== -->
+    <header class="header">
+      <div class="container">
+        <div class="header__inner">
+          <div class="header__brand">
+            <span class="header__icon" aria-hidden="true">🍽️</span>
+            <div>
+              <h1 class="header__title">FoodFinder</h1>
+              <p class="header__subtitle">Подбор блюд по ингредиентам</p>
+            </div>
+          </div>
+          <p class="header__desc">
+            Введите продукты из холодильника — найдём, что приготовить
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <main class="main">
+      <div class="container">
+        <div class="layout">
+
+          <!-- ===== БОКОВАЯ ПАНЕЛЬ ===== -->
+          <aside class="sidebar">
+
+            <!-- Панель ввода ингредиентов -->
+            <div class="panel">
+              <h2 class="panel__heading">
+                <span aria-hidden="true">🛒</span> Мои ингредиенты
+              </h2>
+
+              <div class="input-row">
+                <input
+                  type="text"
+                  id="ingredientInput"
+                  class="text-input"
+                  placeholder="Например: яйца, молоко…"
+                  autocomplete="off"
+                  maxlength="50"
+                  aria-label="Введите ингредиент"
+                />
+                <button
+                  id="addBtn"
+                  class="btn btn--add"
+                  title="Добавить ингредиент"
+                  aria-label="Добавить ингредиент"
+                >+</button>
+              </div>
+
+              <!-- Сообщение об ошибке ввода -->
+              <p id="inputError" class="field-error" role="alert"></p>
+
+              <!-- Список тегов добавленных ингредиентов -->
+              <div
+                id="tagsList"
+                class="tags-list"
+                aria-label="Добавленные ингредиенты"
+                aria-live="polite"
+              ></div>
+
+              <div class="btn-row">
+                <button id="clearBtn" class="btn btn--ghost" style="display:none">
+                  🗑 Очистить всё
+                </button>
+                <button id="searchBtn" class="btn btn--primary" disabled>
+                  🔍 Найти рецепты
+                </button>
+              </div>
+            </div>
+
+            <!-- Панель фильтров -->
+            <div class="panel">
+              <h2 class="panel__heading">
+                <span aria-hidden="true">⚙️</span> Фильтры
+              </h2>
+
+              <div class="filter-field">
+                <label class="filter-label" for="filterTime">Время приготовления</label>
+                <select id="filterTime" class="select-input">
+                  <option value="all">Любое время</option>
+                  <option value="quick">До 15 минут</option>
+                  <option value="medium">15–30 минут</option>
+                  <option value="long">Более 30 минут</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="filterDifficulty">Сложность</label>
+                <select id="filterDifficulty" class="select-input">
+                  <option value="all">Любая сложность</option>
+                  <option value="easy">Лёгкая</option>
+                  <option value="medium">Средняя</option>
+                  <option value="hard">Сложная</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="filterMinMatch">
+                  Минимальное совпадение:
+                  <strong id="filterMinMatchValue">0%</strong>
+                </label>
+                <input
+                  type="range"
+                  id="filterMinMatch"
+                  class="range-input"
+                  min="0"
+                  max="90"
+                  step="10"
+                  value="0"
+                  aria-label="Минимальный процент совпадения"
+                />
+                <div class="range-marks">
+                  <span>0%</span>
+                  <span>50%</span>
+                  <span>90%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Подсказка по использованию -->
+            <div class="panel panel--hint">
+              <h3 class="panel__heading">
+                <span aria-hidden="true">💡</span> Как пользоваться
+              </h3>
+              <ol class="hint-list">
+                <li>Введите продукт и нажмите <kbd>Enter</kbd> или «+»</li>
+                <li>Добавьте все ингредиенты, которые есть дома</li>
+                <li>Нажмите «Найти рецепты»</li>
+                <li>Кликните на карточку для просмотра рецепта</li>
+              </ol>
+            </div>
+
+          </aside>
+
+          <!-- ===== ОБЛАСТЬ РЕЗУЛЬТАТОВ ===== -->
+          <section
+            class="results"
+            aria-live="polite"
+            aria-label="Результаты поиска"
+          >
+            <div class="results__header">
+              <h2 class="results__heading">Рецепты</h2>
+              <span id="resultsCount" class="results__count"></span>
+            </div>
+
+            <!-- Начальное состояние (до первого поиска) -->
+            <div id="emptyState" class="state-block">
+              <div class="state-block__icon" aria-hidden="true">🧑‍🍳</div>
+              <h3 class="state-block__title">Что приготовить сегодня?</h3>
+              <p class="state-block__text">
+                Введите ингредиенты, которые есть у вас дома — найдём подходящие
+                рецепты и покажем, чего не хватает
+              </p>
+            </div>
+
+            <!-- Состояние «ничего не найдено» -->
+            <div id="noResults" class="state-block" style="display:none">
+              <div class="state-block__icon" aria-hidden="true">😕</div>
+              <h3 class="state-block__title">Рецепты не найдены</h3>
+              <p class="state-block__text">
+                Попробуйте добавить другие ингредиенты или изменить параметры фильтров
+              </p>
+            </div>
+
+            <!-- Сетка карточек рецептов -->
+            <div id="resultsGrid" class="results__grid"></div>
+
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== МОДАЛЬНОЕ ОКНО С РЕЦЕПТОМ ===== -->
+    <div
+      id="recipeModal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalRecipeTitle"
+    >
+      <!-- Подложка для закрытия по клику вне окна -->
+      <div id="modalOverlay" class="modal__overlay"></div>
+
+      <div class="modal__box">
+        <button id="modalClose" class="modal__close" aria-label="Закрыть рецепт">✕</button>
+        <div id="modalContent" class="modal__body"></div>
+      </div>
+    </div>
+
+    <script src="js/recipes.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
